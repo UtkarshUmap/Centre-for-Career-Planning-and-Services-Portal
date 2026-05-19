@@ -13,7 +13,12 @@ const AddHRContactForm = ({ setShowAddHRContactModal, fetchContacts }) => {
         phone_1: '',
         source: '',
         notes: '',
-        company_id: ''
+        tags: '',
+        past_engagement: '',
+        company_id: '',
+        discipline: '',
+        contact_type: '',
+        hiring_type: ''
     });
 
     const [companies, setCompanies] = useState([]);
@@ -36,6 +41,17 @@ const AddHRContactForm = ({ setShowAddHRContactModal, fetchContacts }) => {
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
+    };
+
+    const handleDisciplineChange = (e) => {
+        const { value, checked } = e.target;
+        let current = formData.discipline ? formData.discipline.split(", ") : [];
+        if (checked) {
+            current.push(value);
+        } else {
+            current = current.filter(item => item !== value);
+        }
+        setFormData(prev => ({ ...prev, discipline: current.join(", ") }));
     };
 
 
@@ -142,9 +158,61 @@ const AddHRContactForm = ({ setShowAddHRContactModal, fetchContacts }) => {
                             </div>
                         </div>
 
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label className="block text-sm font-medium text-slate-700 mb-1">Disciplines</label>
+                                <div className="grid grid-cols-3 gap-2 border border-slate-300 rounded-md p-2 bg-white">
+                                    {["CSE", "DSAI", "ECE", "EE", "ME", "MT", "MSME"].map(branch => (
+                                        <label key={branch} className="flex items-center space-x-2 text-sm text-slate-700 cursor-pointer">
+                                            <input 
+                                                type="checkbox" 
+                                                value={branch}
+                                                checked={formData.discipline.includes(branch)}
+                                                onChange={handleDisciplineChange}
+                                                className="rounded border-slate-300 text-teal-600 focus:ring-teal-500"
+                                            />
+                                            <span>{branch}</span>
+                                        </label>
+                                    ))}
+                                </div>
+                            </div>
+                            <div>
+                                <label htmlFor="contact_type" className="block text-sm font-medium text-slate-700">Contact Type</label>
+                                <select name="contact_type" id="contact_type" value={formData.contact_type} onChange={handleChange} className="mt-1 block w-full border border-slate-300 rounded-md p-2">
+                                    <option value="">Select Type</option>
+                                    <option value="HR">HR</option>
+                                    <option value="Technical">Technical</option>
+                                    <option value="Alumni">Alumni</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label htmlFor="hiring_type" className="block text-sm font-medium text-slate-700">Hiring Type</label>
+                            <select name="hiring_type" id="hiring_type" value={formData.hiring_type} onChange={handleChange} className="mt-1 block w-full border border-slate-300 rounded-md p-2">
+                                <option value="">Select Hiring Type</option>
+                                <option value="Internship (short)">Internship (short)</option>
+                                <option value="Internship (long)">Internship (long)</option>
+                                <option value="Placement">Placement</option>
+                                <option value="Both">Both</option>
+                            </select>
+                        </div>
+
                         <div>
                             <label htmlFor="source" className="block text-sm font-medium text-slate-700">Source</label>
                             <input type="text" name="source" id="source" value={formData.source} onChange={handleChange} className="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500" placeholder="e.g., LinkedIn, Alumni Referral..." />
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label htmlFor="tags" className="block text-sm font-medium text-slate-700">Tags</label>
+                                <input type="text" name="tags" id="tags" value={formData.tags} onChange={handleChange} className="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500" placeholder="e.g., Priority, Tech, Local..." />
+                            </div>
+                            <div>
+                                <label htmlFor="past_engagement" className="block text-sm font-medium text-slate-700">Past Engagement</label>
+                                <input type="text" name="past_engagement" id="past_engagement" value={formData.past_engagement} onChange={handleChange} className="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500" placeholder="Previous interaction details..." />
+                            </div>
                         </div>
 
                         <div>

@@ -5,11 +5,10 @@ import { useAppContext } from '../../context/AppContext';
 
 const useSignup = () => {
     const [loading, setLoading] = useState(false);
-    const { setTempUserId } = useAuthContext();
-    const { backendUrl, setShowVerifyEmail } = useAppContext();
+    const { backendUrl } = useAppContext();
 
-    const signup = async ({ name, email, password, confirmPassword, role }) => {
-        const success = handleInputError({ name, email, password, confirmPassword, role });
+    const signup = async ({ name, email, password, confirmPassword, branch, role }) => {
+        const success = handleInputError({ name, email, password, confirmPassword, branch });
         if (!success) return;
         setLoading(true);
         try {
@@ -18,16 +17,11 @@ const useSignup = () => {
                 headers: {
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify({ name, email, password, role })
+                body: JSON.stringify({ name, email, password, branch, role })
             })
             const data = await res.json();
             if (!res.ok) throw new Error(data.message);
-            //   localStorage.setItem('ccps-user',JSON.stringify(data));
-            //   setAuthUser(data);
-            // not setting authUser here because user is not verified yet
-            setTempUserId(data.userId);
-            setShowVerifyEmail(true);
-            toast.success("Verification email sent successfully!");
+            toast.success(data.autoApproved ? "Signup successful! You can now log in." : "Signup successful! Pending admin approval.");
         }
         catch (error) {
             toast.error(error.message);
@@ -39,8 +33,8 @@ const useSignup = () => {
     return { loading, signup };
 }
 
-function handleInputError({ name, email, password, confirmPassword, role }) {
-    if (!name || !email || !password || !confirmPassword || !role) {
+function handleInputError({ name, email, password, confirmPassword, branch }) {
+    if (!name || !email || !password || !confirmPassword || !branch) {
         toast.error('All fields are required');
         return false;
     }

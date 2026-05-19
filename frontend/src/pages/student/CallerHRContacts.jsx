@@ -6,7 +6,9 @@ import FiltersBar from '../../components/callerHRContacts/FiltersBar.jsx';
 import ContactsTable from '../../components/callerHRContacts/ContactTable.jsx';
 import Sidebar from '../../components/Sidebar.jsx';
 import AddHRContactForm from '../../components/callerHRContacts/AddHRContactForm.jsx';
+import EditHRContactForm from '../../components/callerHRContacts/EditHRContactForm.jsx';
 import HRContactDetailsPage from '../../components/callerHRContacts/HRContactDetails/HRContactDetailsPage.jsx';
+import LogForm from '../../components/callerDashboard/LogForm.jsx';
 
 const HRContactsPage = () => {
   const [contacts, setContacts] = useState([]);
@@ -17,8 +19,11 @@ const HRContactsPage = () => {
   const CURRENT_USER_ID = authUser?._id;
 
   const [showAddHRContactModal, setShowAddHRContactModal] = useState(false);
+  const [showLogForm, setShowLogForm] = useState(false);
+  const [selectedHRForLog, setSelectedHRForLog] = useState(null);
 
   const [selectedContact, setSelectedContact] = useState(null);
+  const [contactToEdit, setContactToEdit] = useState(null);
 
     const fetchContacts = async () => {
     try {
@@ -74,7 +79,16 @@ const HRContactsPage = () => {
           assignmentFilter={assignmentFilter}
           setAssignmentFilter={setAssignmentFilter}
         />
-        <ContactsTable contacts={filteredContacts} currentUser={CURRENT_USER_ID} setSelectedContact={setSelectedContact} />
+        <ContactsTable 
+          contacts={filteredContacts} 
+          currentUser={CURRENT_USER_ID} 
+          setSelectedContact={setSelectedContact}
+          setContactToEdit={setContactToEdit}
+          onAddCallLog={(contact) => {
+            setSelectedHRForLog(contact);
+            setShowLogForm(true);
+          }}
+        />
       </div>
     </div>
 
@@ -83,9 +97,17 @@ const HRContactsPage = () => {
     <AddHRContactForm setShowAddHRContactModal={setShowAddHRContactModal} fetchContacts={fetchContacts} />
   )}
 
+     { contactToEdit && (
+    <EditHRContactForm existingContact={contactToEdit} setShowEditHRContactModal={(val) => {if(!val) setContactToEdit(null)}} fetchContacts={fetchContacts} />
+  )}
+
 
      { selectedContact && (
        <HRContactDetailsPage selectedContact={selectedContact} onClose={() => setSelectedContact(null)} />
+     )}
+
+     { showLogForm && (
+       <LogForm hr={selectedHRForLog} setLogForm={setShowLogForm} onSubmit={fetchContacts} />
      )}
 
 

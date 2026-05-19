@@ -1,15 +1,16 @@
 import { useState } from "react";
-import { createCallLog } from "../../api/liaisoningAPIs/callLogs";
+import { createCallLog, updateCallLog } from "../../api/liaisoningAPIs/callLogs";
 
 const LogCallForm = ({ hr, setLogForm, onSubmit }) => {
     // A single state object to hold all form data
     const [formData, setFormData] = useState({
         call_mode: "phone",
-        call_outcome: "connected",
+        call_outcome: "spoken",
+        hiring_tag: "neutral",
         contact_id: hr.contact_id,
         conversation_summary: "",
         remarks: "",
-        next_follow_up_date: null,
+        next_follow_up_date: "",
         call_timestamp: new Date().toISOString().slice(0, 16),
         recruitment_cycle: "2025-26"
     });
@@ -25,18 +26,22 @@ const LogCallForm = ({ hr, setLogForm, onSubmit }) => {
 
     // Handle the form submission
     const handleSubmit = async (e) => {
-  e.preventDefault();
-  console.log("Submitting:", formData);
+        e.preventDefault();
+        console.log("Submitting:", formData);
 
-  try {
-    await createCallLog(formData);
-    onSubmit();
-    setLogForm(false);
-  } catch (error) {
-    console.error("Failed to create call log:", error);
-    alert(error.response?.data?.message || "Something went wrong, please try again.");
-  }
-};
+        try {
+            if (hr.log_id) {
+                await updateCallLog(hr.log_id, formData);
+            } else {
+                await createCallLog(formData);
+            }
+            onSubmit();
+            setLogForm(false);
+        } catch (error) {
+            console.error("Failed to create call log:", error);
+            alert(error.response?.data?.message || "Something went wrong, please try again.");
+        }
+    };
 
 
     return (
@@ -50,7 +55,7 @@ const LogCallForm = ({ hr, setLogForm, onSubmit }) => {
                                 Log Call for {hr.full_name}
                             </h2>
                             <p className="text-sm text-gray-500 mt-1">
-                                Fill in the details of your interaction with {hr.company}.
+                                Fill in the details of your interaction with {hr.company_name || hr.company || 'the HR contact'}.
                             </p>
                         </div>
                         <button
@@ -96,7 +101,7 @@ const LogCallForm = ({ hr, setLogForm, onSubmit }) => {
                                     htmlFor="call_outcome"
                                     className="block text-sm font-semibold text-gray-700 mb-1"
                                 >
-                                    Call Outcome
+                                    Call Outcome <span className="text-red-500">*</span>
                                 </label>
                                 <select
                                     id="call_outcome"
@@ -104,23 +109,46 @@ const LogCallForm = ({ hr, setLogForm, onSubmit }) => {
                                     value={formData.call_outcome}
                                     onChange={handleChange}
                                     className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none"
+                                    required
                                 >
-                                    <option value="connected">Connected</option>
-                                    <option value="not_reachable">Not Reachable</option>
-                                    <option value="follow_up">Follow-up Needed</option>
+                                    <option value="spoken">Spoken</option>
+                                    <option value="didnt pick">Didn't Pick</option>
+                                    <option value="not reachable">Not Reachable</option>
+                                    <option value="switch off">Switch Off</option>
+                                </select>
+                            </div>
+
+                            {/* Hiring Tag Dropdown */}
+                            <div className="md:col-span-2">
+                                <label
+                                    htmlFor="hiring_tag"
+                                    className="block text-sm font-semibold text-gray-700 mb-1"
+                                >
+                                    Hiring Tag <span className="text-red-500">*</span>
+                                </label>
+                                <select
+                                    id="hiring_tag"
+                                    name="hiring_tag"
+                                    value={formData.hiring_tag}
+                                    onChange={handleChange}
+                                    className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none"
+                                    required
+                                >
+                                    <option value="confirmed">Confirmed</option>
                                     <option value="positive">Positive</option>
                                     <option value="negative">Negative</option>
+                                    <option value="neutral">Neutral</option>
                                 </select>
                             </div>
 
                             {/* --- CONDITIONAL FOLLOW-UP DATE FIELD --- */}
-                            {formData.call_outcome === "follow_up" && (
+                            {(formData.call_outcome === "spoken" && formData.hiring_tag !== "confirmed" && formData.hiring_tag !== "negative") && (
                                 <div className="md:col-span-2">
                                     <label
                                         htmlFor="next_follow_up_date"
                                         className="block text-sm font-semibold text-gray-700 mb-1"
                                     >
-                                        Next Follow-up Date
+                                        Next Follow-up Date <span className="text-red-500">*</span>
                                     </label>
                                     <input
                                         type="date"
@@ -129,15 +157,15 @@ const LogCallForm = ({ hr, setLogForm, onSubmit }) => {
                                         value={formData.next_follow_up_date}
                                         onChange={handleChange}
                                         className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none"
+                                        required
                                     />
                                 </div>
                             )}
 
 
-                            {/* Conversation Summary Textarea */}
                             <div className="md:col-span-2">
                                 <label htmlFor="conversation_summary" className="block text-sm font-semibold text-gray-700 mb-1">
-                                    Conversation Summary
+                                    Conversation Summary <span className="text-red-500">*</span>
                                 </label>
                                 <textarea
                                     id="conversation_summary"
@@ -147,13 +175,14 @@ const LogCallForm = ({ hr, setLogForm, onSubmit }) => {
                                     onChange={handleChange}
                                     placeholder="Enter your raw notes here..."
                                     className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none"
+                                    required
                                 ></textarea>
                             </div>
 
                             {/* Internal Remarks Textarea */}
                             <div className="md:col-span-2">
                                 <label htmlFor="remarks" className="block text-sm font-semibold text-gray-700 mb-1">
-                                    Internal Remarks (Optional)
+                                    Internal Remarks <span className="text-red-500">*</span>
                                 </label>
                                 <textarea
                                     id="remarks"
@@ -163,6 +192,7 @@ const LogCallForm = ({ hr, setLogForm, onSubmit }) => {
                                     onChange={handleChange}
                                     placeholder="e.g., Very polite, may need faculty push..."
                                     className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none"
+                                    required
                                 ></textarea>
                             </div>
                         </div>
