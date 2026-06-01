@@ -11,7 +11,7 @@ export const AuthContextProvider = ({ children }) => {
     if (!raw) return null;
     try {
       const parsed = JSON.parse(raw);
-      if (parsed.userData) {
+      if (parsed?.userData) {
         return { ...parsed.userData, token: parsed.token };
       }
       return parsed;

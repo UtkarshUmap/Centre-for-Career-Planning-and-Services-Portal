@@ -24,9 +24,10 @@ const useVerifyEmail = () => {
             const data = await res.json();
             if (!res.ok) throw new Error(data.message);
 
-            localStorage.setItem("ccps-user", JSON.stringify(data.userData))
-            localStorage.setItem("ccps-token", data.token)
-            setAuthUser(data)
+            const authState = { ...data.userData, token: data.token };
+            localStorage.setItem("ccps-user", JSON.stringify(authState));
+            localStorage.setItem("ccps-token", data.token);
+            setAuthUser(authState);
 
             toast.success("Account verified successfully!");
         }

@@ -37,8 +37,7 @@ import AdminCallLog from './pages/admin/AdminCallLog'
 
 function App() {
   const { authUser } = useAuthContext();
-  const { showForgotPassword, showVerifyEmail } = useAppContext();
-  return (
+  const { showForgotPassword, showVerifyEmail } = useAppContext();  const isAdminOrModerator = authUser?.role === "admin" || authUser?.role === "moderator";  return (
     <>
 
       {showForgotPassword && <ForgotPassword />}
@@ -47,7 +46,7 @@ function App() {
 
       <Routes>
 
-        <Route path="/" element={ authUser ? ( authUser.role === "admin" ? ( <AdminDashboardPage /> ) : ( <CallerDashboard /> ) ) : ( <Navigate to="/login" /> ) } />
+        <Route path="/" element={ authUser ? ( isAdminOrModerator ? <AdminDashboardPage /> : <CallerDashboard /> ) : ( <Navigate to="/login" /> ) } />
         {/* <Route path='/' element={authUser ? <Home /> : <Navigate to='/login' />} /> */}
         <Route path='/dashboard' element={authUser ? <Dashboard /> : <Navigate to='/login' />} />
         <Route path='/login' element={authUser ? <Navigate to='/' /> : <Login />} />
@@ -58,11 +57,11 @@ function App() {
         <Route path='/caller-call-logs' element={<CallerCallLogs />} />
 
 
-        <Route path='/admin/assign-hr-contacts' element={authUser?.role === 'admin' ? <HRAssignment /> : <Navigate to='/' />} />
-        <Route path='/admin/user-management' element={authUser?.role === 'admin' ? <UserManagement /> : <Navigate to='/' />} />
-        <Route path='/admin/admin-dashboard' element={authUser?.role === 'admin' ? <AdminDashboardPage /> : <Navigate to='/' />} />
-        <Route path='/admin/hr-contacts-repository' element={authUser?.role === 'admin' ? <AdminHRContactsRepository /> : <Navigate to='/' />} />
-        <Route path='/admin/hr-call-log' element={authUser?.role === 'admin' ? <AdminCallLog /> : <Navigate to='/' />} />s
+        <Route path='/admin/assign-hr-contacts' element={isAdminOrModerator ? <HRAssignment /> : <Navigate to='/' />} />
+        <Route path='/admin/user-management' element={isAdminOrModerator ? <UserManagement /> : <Navigate to='/' />} />
+        <Route path='/admin/admin-dashboard' element={isAdminOrModerator ? <AdminDashboardPage /> : <Navigate to='/' />} />
+        <Route path='/admin/hr-contacts-repository' element={isAdminOrModerator ? <AdminHRContactsRepository /> : <Navigate to='/' />} />
+        <Route path='/admin/hr-call-log' element={isAdminOrModerator ? <AdminCallLog /> : <Navigate to='/' />} />
 
         {!authUser && <Route path='/reset-password/:resetToken' element={<ResetPasswordPage />} />}
 

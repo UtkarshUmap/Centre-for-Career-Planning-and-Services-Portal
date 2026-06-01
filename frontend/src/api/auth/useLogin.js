@@ -24,9 +24,10 @@ import { useAppContext } from '../../context/AppContext.jsx';
             if(!res.ok){
                 throw new Error(data.message || data.error || "Login Failed")
             }
-            localStorage.setItem("ccps-user", JSON.stringify(data.userData))
-            localStorage.setItem("ccps-token", data.token)
-            setAuthUser(data)
+            const authState = { ...data.userData, token: data.token };
+            localStorage.setItem("ccps-user", JSON.stringify(authState));
+            localStorage.setItem("ccps-token", data.token);
+            setAuthUser(authState);
             toast.success("Login Successful!");
         }
         catch(error){ 

@@ -9,6 +9,7 @@ import NotificationBell from "./NotificationBell";
 const Sidebar = () => {
   const { authUser } = useAuthContext();
   const [isOpen, setIsOpen] = useState(false);
+  const isAdminOrModerator = authUser?.role === "admin" || authUser?.role === "moderator";
 
   if (!authUser) return null;
 
@@ -66,7 +67,7 @@ const Sidebar = () => {
         </>
       )}
 
-      {authUser.role === "admin" && (
+      {isAdminOrModerator && (
         <>
           {/* <NavLink to="/admin/create-job" className={navLinkClass}>
             Create Job
@@ -86,9 +87,11 @@ const Sidebar = () => {
           <NavLink to="/admin/assign-hr-contacts" className={navLinkClass}>
             Contact Assignment
           </NavLink>
-          <NavLink to="/admin/user-management" className={navLinkClass}>
-            User Management
-          </NavLink>
+          {authUser.role === "admin" && (
+            <NavLink to="/admin/user-management" className={navLinkClass}>
+              User Management
+            </NavLink>
+          )}
         </>
       )}
     </>

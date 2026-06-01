@@ -15,10 +15,10 @@ const updateTimestamp = async (userId) => {
 export const signup = async (req, res) => {
   try {
     const { name, email, password, branch } = req.body;
-    let role = req.body.role || 'caller';
+    let role = String(req.body.role || 'caller').toLowerCase().trim();
 
     // Role-based email validation
-    if (role !== "Recruiter") {
+    if (role !== "recruiter") {
       if (!email.endsWith("@iitbhilai.ac.in")) {
         return res
           .status(400)
@@ -63,7 +63,7 @@ export const signup = async (req, res) => {
 
     if (!isPreapproved) {
       // Notify all admins and moderators
-      const [admins] = await pool.query('SELECT user_id FROM users WHERE role IN ("admin", "moderator")');
+      const [admins] = await pool.query("SELECT user_id FROM users WHERE role IN ('admin', 'moderator')");
       for (const admin of admins) {
         await createNotification(
           admin.user_id,
@@ -101,7 +101,7 @@ export const login = async (req, res) => {
             _id: user.user_id,
             name: user.full_name,
             email: user.email,
-            role: user.role,
+            role: String(user.role || '').toLowerCase(),
             branch: user.branch || '',
         };
 

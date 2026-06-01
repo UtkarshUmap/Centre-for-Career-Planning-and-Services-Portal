@@ -4,7 +4,7 @@ import { getAllCallersStats } from "../controllers/callersStats.controller.js";
 
 const router = express.Router();
 
-// Only admin can see all caller stats
-router.get("/", protectRoute, trackActivity, authorizeRoles("admin"), getAllCallersStats);
+// Admin and moderator can see all caller stats
+router.get("/", protectRoute, trackActivity, authorizeRoles("admin", "moderator"), getAllCallersStats);
 
 export default router;

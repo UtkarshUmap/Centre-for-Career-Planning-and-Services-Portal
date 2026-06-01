@@ -16,7 +16,7 @@ export const createCallLog = async (req, res) => {
       );
       const confirmedContactName = contactRows[0]?.full_name || "an HR contact";
       const [admins] = await CallLog.getDb().query(
-        `SELECT user_id FROM users WHERE role IN ("admin", "moderator")`
+        `SELECT user_id FROM users WHERE role IN ('admin', 'moderator')`
       );
       for (const admin of admins) {
         await createNotification(

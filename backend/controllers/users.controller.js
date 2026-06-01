@@ -69,7 +69,7 @@ export const deleteUser = async (req, res) => {
 export const updateUserRole = async (req, res) => {
   try {
     const { id } = req.params;
-    const { role } = req.body;
+    const role = String(req.body.role || '').toLowerCase().trim();
     
     if (!['admin', 'moderator', 'caller'].includes(role)) {
       return res.status(400).json({ success: false, message: "Invalid role specified" });

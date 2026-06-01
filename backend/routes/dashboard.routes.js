@@ -7,6 +7,6 @@ const router = express.Router();
 
 router.get("/", protectRoute, trackActivity, authorizeRoles("admin", "caller"), getCallerDashboard);
 
-router.get("/admin", protectRoute, trackActivity, authorizeRoles("admin"), getAdminDashboard);
+router.get("/admin", protectRoute, trackActivity, authorizeRoles("admin", "moderator"), getAdminDashboard);
 
 export default router;

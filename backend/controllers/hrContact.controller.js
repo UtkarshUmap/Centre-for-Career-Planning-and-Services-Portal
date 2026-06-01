@@ -14,7 +14,7 @@ export const createHRContact = async (req, res) => {
 
     if (!isAdmin) {
       // Notify all admins only when a non-admin user adds a contact
-      const [admins] = await pool.query('SELECT user_id FROM users WHERE role = "Admin"');
+      const [admins] = await pool.query("SELECT user_id FROM users WHERE LOWER(role) = 'admin'");
       for (const admin of admins) {
         await createNotification(
           admin.user_id,
@@ -63,7 +63,7 @@ export const updateHRContact = async (req, res) => {
       contactData.is_approved = false; // Forces re-approval
       
       // Notify admins
-      const [admins] = await pool.query('SELECT user_id FROM users WHERE role IN ("admin", "moderator")');
+      const [admins] = await pool.query("SELECT user_id FROM users WHERE role IN ('admin', 'moderator')");
       for (const admin of admins) {
         await createNotification(
           admin.user_id,
@@ -91,7 +91,7 @@ export const requestHRDeletion = async (req, res) => {
     if (!updatedContact) return res.status(404).json({ success: false, message: "Not Found" });
     
     // Notify all admins and moderators
-    const [admins] = await pool.query('SELECT user_id FROM users WHERE role IN ("admin", "moderator")');
+    const [admins] = await pool.query("SELECT user_id FROM users WHERE role IN ('admin', 'moderator')");
     for (const admin of admins) {
       await createNotification(
         admin.user_id,

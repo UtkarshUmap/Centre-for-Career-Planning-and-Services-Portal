@@ -86,10 +86,10 @@ const NotificationBell = () => {
                 break;            case 'confirmed_hr':
                 navigate('/admin/hr-contacts-repository?tab=confirmed');
                 break;            case 'admin_message':
-                navigate(authUser?.role === 'admin' ? '/admin/admin-dashboard' : '/caller-dashboard');
+                navigate(authUser?.role === 'admin' || authUser?.role === 'moderator' ? '/admin/admin-dashboard' : '/caller-dashboard');
                 break;
             case 'system':
-                navigate(authUser?.role === 'admin' ? '/admin/admin-dashboard' : '/caller-dashboard');
+                navigate(authUser?.role === 'admin' || authUser?.role === 'moderator' ? '/admin/admin-dashboard' : '/caller-dashboard');
                 break;
             default:
                 break;

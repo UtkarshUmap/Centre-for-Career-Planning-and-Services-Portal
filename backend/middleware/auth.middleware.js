@@ -39,6 +39,7 @@ export const protectRoute = async (req, res, next) => {
     }
 
     const user = rows[0];
+    user.role = String(user.role || '').toLowerCase();
     req.user = user;
     req.userId = user.user_id; // UUID
     next();
@@ -50,8 +51,9 @@ export const protectRoute = async (req, res, next) => {
 
 
 export const authorizeRoles = (...roles) => {
+  const normalizedRoles = roles.map((role) => String(role || '').toLowerCase());
   return (req, res, next) => {
-    if (!req.user || !roles.includes(req.user.role)) {
+    if (!req.user || !normalizedRoles.includes(String(req.user.role || '').toLowerCase())) {
       return res.status(403).json({ success: false, message: "Access denied" });
     }
     next();
@@ -64,7 +66,7 @@ export const authorizeUpdateLog = async (req, res, next) => {
   try {
     const log = await CallLog.getLogById(req.params.id);
     if (!log) return res.status(404).json({ success: false, message: "Log not found" });
-    const isAdmin = req.user.role === "admin";
+    const isAdmin = String(req.user.role || '').toLowerCase() === "admin";
     const isOwner = req.user.user_id === log.caller_id;
     const iseligibleOwner = req.user.user_id === log.caller_id && log.call_timestamp > Date.now() - 24*60*60*1000;
 
